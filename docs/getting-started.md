@@ -1,6 +1,6 @@
 # Getting Started
 
-Fantasy Traders is being built in small, verified steps. Run the commands yourself, pause at each checkpoint, and use Copilot for explanations, debugging, and review. The local dashboard now reads the backend health endpoint. The next milestone is shaping the generated Next.js page into a simple dashboard shell.
+Fantasy Traders is being built in small, verified steps. Run the commands yourself, pause at each checkpoint, and use Copilot for explanations, debugging, and review. The local dashboard now has a header, an Overview empty state, and a live backend health indicator. The next milestone is to define and test a sports-market quote shape using sample data, without connecting an external provider yet.
 
 ## Prerequisites
 
@@ -62,4 +62,4 @@ npm run build
 
 ## Working Agreement
 
-Make one small change at a time. Run the narrowest relevant check, understand the result, and then choose the next change. The next UI task is to remove the generated Next.js starter links and organize the page as a simple dashboard shell. The first release stays in research and simulation mode; there is no live order execution. Never commit secrets, API keys, or account credentials.
+Make one small change at a time. Run the narrowest relevant check, understand the result, and then choose the next change. The next development task is a small, provider-independent sports-market data model with focused tests. The first release stays in research and simulation mode; there is no live order execution. Never commit secrets, API keys, or account credentials.

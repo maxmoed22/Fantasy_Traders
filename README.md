@@ -1,4 +1,3 @@
-docs/                        Architecture and operational notes
 # 🏟️ Fantasy Traders
 
 **Sports-market research, built one small and verified step at a time.**
@@ -9,10 +8,10 @@ docs/                        Architecture and operational notes
 
 | Area | Working today | Status |
 | --- | --- | --- |
-| Backend | FastAPI `GET /health` endpoint and one passing test | ✅ Foundation |
-| Dashboard | Next.js page with a live local API health indicator | ✅ Connected locally |
+| Backend | FastAPI `GET /health` endpoint and two passing tests | ✅ Foundation |
+| Dashboard | Header, API health indicator, and Overview empty state | ✅ Connected locally |
 | Frontend checks | ESLint and production build pass | ✅ Verified |
-| Dashboard shell | Replace generated starter links and layout with a focused app frame | ➡️ Next milestone |
+| Sports data model | Define a typed market quote and test it with sample data | ➡️ Next milestone |
 | Sports data, models, and simulation | Not implemented | 🧭 Planned |
 | Live trading and Azure deployment | Not configured | 🔒 Out of scope for now |
 
@@ -22,10 +21,10 @@ Green nodes are implemented, blue marks the next local milestone, and amber node
 
 ```mermaid
 flowchart LR
-		person["👤 You"] --> web["🖥️ Next.js dashboard<br/>Starter page"]
+		person["👤 You"] --> web["🖥️ Next.js dashboard<br/>Header + Overview"]
 		web -->|"GET /health"| api["⚡ FastAPI<br/>GET /health"]
 		api --> health["✅ { status: ok }"]
-		web -. "Next: shape the starter page" .-> shell["🧭 Dashboard shell<br/>Replace starter content"]
+		health -. "Next: define typed sports data" .-> contract["📄 Sports market quote<br/>and fixture tests"]
 		api -. "planned" .-> sports["🏟️ Sports research<br/>and simulation"]
 		sports --> quant["📊 Probability models<br/>and backtesting"]
 		sports --> risk["🛡️ Deterministic<br/>risk checks"]
@@ -35,9 +34,8 @@ flowchart LR
 		classDef implemented fill:#dcfce7,stroke:#15803d,color:#14532d,stroke-width:1.5px
 		classDef next fill:#dbeafe,stroke:#1d4ed8,color:#1e3a8a,stroke-width:1.5px
 		classDef planned fill:#fef3c7,stroke:#b45309,color:#78350f,stroke-width:1.5px
-		class person,web,health implemented
-		class api implemented
-		class shell next
+		class person,web,api,health implemented
+		class contract next
 		class sports,quant,risk,ai,market planned
 ```
 
@@ -106,11 +104,12 @@ npm run build
 | --- | --- | --- |
 | 1. Local foundation | API health check, test, and dashboard starter | ✅ Complete |
 | 2. Local connection | Show backend health in the dashboard | ✅ Complete |
-| 3. Dashboard shell | Replace generated starter links and layout with a focused app frame | ➡️ Next |
-| 4. Sports research | Data contracts, historical data, features, and evaluation | 🧭 Planned |
-| 5. Simulation | Probability estimates, fees/slippage, and paper positions | 🧭 Planned |
-| 6. Risk controls | Explicit limits, duplicate protection, and emergency stop | 🧭 Planned |
-| 7. Cloud deployment | Review service choices and costs, then deploy the local app | ⏳ Later |
+| 3. Dashboard shell | Remove starter content; add header and an honest Overview empty state | ✅ Complete |
+| 4. Sports data model | Define a normalized quote shape and test it with sample data | ➡️ Next |
+| 5. Sports research | Historical data, features, probability estimation, and evaluation | 🧭 Planned |
+| 6. Simulation | Fees, slippage, and paper positions | 🧭 Planned |
+| 7. Risk controls | Explicit limits, duplicate protection, and emergency stop | 🧭 Planned |
+| 8. Cloud deployment | Review service choices and costs, then deploy the local app | ⏳ Later |
 
 ## 📐 Research Principles
 
