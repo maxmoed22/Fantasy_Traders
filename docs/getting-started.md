@@ -1,6 +1,6 @@
 # Getting Started
 
-Fantasy Traders is being built in small, verified steps. Run the commands yourself, pause at each checkpoint, and use Copilot for explanations, debugging, and review. The current foundation is working locally; the next milestone is connecting the dashboard to the backend health endpoint.
+Fantasy Traders is being built in small, verified steps. Run the commands yourself, pause at each checkpoint, and use Copilot for explanations, debugging, and review. The local dashboard now reads the backend health endpoint. The next milestone is shaping the generated Next.js page into a simple dashboard shell.
 
 ## Prerequisites
 
@@ -30,15 +30,20 @@ Verify `http://127.0.0.1:8000/health` returns `{"status":"ok"}`. The server stay
 
 ## Start The Dashboard
 
-In a second terminal:
+In a second terminal, install the locked dependencies once (and again only if `package-lock.json` changes):
 
 ```sh
 cd frontend
 npm ci
+```
+
+Start the dashboard:
+
+```sh
 npm run dev
 ```
 
-Open `http://localhost:3000`. The dashboard and API currently run independently; connecting them is the next development milestone.
+Open `http://localhost:3000`. With the backend running, the page should show `API status: online`; if the backend is stopped, it should show `offline`.
 
 ## Verify Changes
 
@@ -57,4 +62,4 @@ npm run build
 
 ## Working Agreement
 
-Make one small change at a time. Run the narrowest relevant check, understand the result, and then choose the next change. The first release stays in research and simulation mode; there is no live order execution. Never commit secrets, API keys, or account credentials.
+Make one small change at a time. Run the narrowest relevant check, understand the result, and then choose the next change. The next UI task is to remove the generated Next.js starter links and organize the page as a simple dashboard shell. The first release stays in research and simulation mode; there is no live order execution. Never commit secrets, API keys, or account credentials.

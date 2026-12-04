@@ -10,9 +10,9 @@ docs/                        Architecture and operational notes
 | Area | Working today | Status |
 | --- | --- | --- |
 | Backend | FastAPI `GET /health` endpoint and one passing test | ✅ Foundation |
-| Dashboard | Next.js starter page, customized title and description | ✅ Foundation |
+| Dashboard | Next.js page with a live local API health indicator | ✅ Connected locally |
 | Frontend checks | ESLint and production build pass | ✅ Verified |
-| Dashboard-to-API connection | Not connected yet | ➡️ Next milestone |
+| Dashboard shell | Replace generated starter links and layout with a focused app frame | ➡️ Next milestone |
 | Sports data, models, and simulation | Not implemented | 🧭 Planned |
 | Live trading and Azure deployment | Not configured | 🔒 Out of scope for now |
 
@@ -23,8 +23,9 @@ Green nodes are implemented, blue marks the next local milestone, and amber node
 ```mermaid
 flowchart LR
 		person["👤 You"] --> web["🖥️ Next.js dashboard<br/>Starter page"]
-		web -. "Next: request /health" .-> api["⚡ FastAPI<br/>GET /health"]
+		web -->|"GET /health"| api["⚡ FastAPI<br/>GET /health"]
 		api --> health["✅ { status: ok }"]
+		web -. "Next: shape the starter page" .-> shell["🧭 Dashboard shell<br/>Replace starter content"]
 		api -. "planned" .-> sports["🏟️ Sports research<br/>and simulation"]
 		sports --> quant["📊 Probability models<br/>and backtesting"]
 		sports --> risk["🛡️ Deterministic<br/>risk checks"]
@@ -35,7 +36,8 @@ flowchart LR
 		classDef next fill:#dbeafe,stroke:#1d4ed8,color:#1e3a8a,stroke-width:1.5px
 		classDef planned fill:#fef3c7,stroke:#b45309,color:#78350f,stroke-width:1.5px
 		class person,web,health implemented
-		class api next
+		class api implemented
+		class shell next
 		class sports,quant,risk,ai,market planned
 ```
 
@@ -103,11 +105,12 @@ npm run build
 | Milestone | Goal | State |
 | --- | --- | --- |
 | 1. Local foundation | API health check, test, and dashboard starter | ✅ Complete |
-| 2. Local connection | Show backend health in the dashboard | ➡️ Next |
-| 3. Sports research | Data contracts, historical data, features, and evaluation | 🧭 Planned |
-| 4. Simulation | Probability estimates, fees/slippage, and paper positions | 🧭 Planned |
-| 5. Risk controls | Explicit limits, duplicate protection, and emergency stop | 🧭 Planned |
-| 6. Cloud deployment | Review service choices and costs, then deploy the local app | ⏳ Later |
+| 2. Local connection | Show backend health in the dashboard | ✅ Complete |
+| 3. Dashboard shell | Replace generated starter links and layout with a focused app frame | ➡️ Next |
+| 4. Sports research | Data contracts, historical data, features, and evaluation | 🧭 Planned |
+| 5. Simulation | Probability estimates, fees/slippage, and paper positions | 🧭 Planned |
+| 6. Risk controls | Explicit limits, duplicate protection, and emergency stop | 🧭 Planned |
+| 7. Cloud deployment | Review service choices and costs, then deploy the local app | ⏳ Later |
 
 ## 📐 Research Principles
 
