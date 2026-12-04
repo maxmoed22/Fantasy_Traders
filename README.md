@@ -1,69 +1,158 @@
-# Fantasy Traders
+docs/                        Architecture and operational notes
+# 🏟️ Fantasy Traders
 
-An extensible, sports-first research and paper-trading platform. The initial goal is to evaluate sports prediction-market opportunities with quantitative models, explain findings with AI-assisted research, and test strategies safely before considering any live execution.
+**Sports-market research, built one small and verified step at a time.**
 
-## Project Status
+> 🧪 **Current mode: local development and research only.** There are no live market integrations, model-driven recommendations, or order execution paths yet.
 
-This repository is at the foundation stage. The directories below are placeholders; the API, models, dashboard, integrations, and Azure deployment have not been implemented yet.
+## 🚦 At A Glance
 
-Initial decisions:
+| Area | Working today | Status |
+| --- | --- | --- |
+| Backend | FastAPI `GET /health` endpoint and one passing test | ✅ Foundation |
+| Dashboard | Next.js starter page, customized title and description | ✅ Foundation |
+| Frontend checks | ESLint and production build pass | ✅ Verified |
+| Dashboard-to-API connection | Not connected yet | ➡️ Next milestone |
+| Sports data, models, and simulation | Not implemented | 🧭 Planned |
+| Live trading and Azure deployment | Not configured | 🔒 Out of scope for now |
 
-- Start with sports markets. Keep the architecture open to a stock and ETF engine later.
-- Use Python for market analysis and trading logic, FastAPI for the backend API, and Next.js with TypeScript for the dashboard.
-- Use quantitative models for probability estimates and expected value. Use an LLM as a research and explanation aid, not as an autonomous order authority.
-- Begin in research and simulation modes. Paper trading is the default for any future execution implementation.
-- Plan for Azure serverless hosting, with costs monitored against an approximate $50/month development target. This is a planning target, not a cost guarantee.
+## 🧩 How The Pieces Fit
 
-## Intended Repository Layout
+Green nodes are implemented, blue marks the next local milestone, and amber nodes are planned.
+
+```mermaid
+flowchart LR
+		person["👤 You"] --> web["🖥️ Next.js dashboard<br/>Starter page"]
+		web -. "Next: request /health" .-> api["⚡ FastAPI<br/>GET /health"]
+		api --> health["✅ { status: ok }"]
+		api -. "planned" .-> sports["🏟️ Sports research<br/>and simulation"]
+		sports --> quant["📊 Probability models<br/>and backtesting"]
+		sports --> risk["🛡️ Deterministic<br/>risk checks"]
+		ai["✨ AI research aide"] -. "context and explanations" .-> sports
+		sports -. "future provider adapter" .-> market["🔌 Market data API"]
+
+		classDef implemented fill:#dcfce7,stroke:#15803d,color:#14532d,stroke-width:1.5px
+		classDef next fill:#dbeafe,stroke:#1d4ed8,color:#1e3a8a,stroke-width:1.5px
+		classDef planned fill:#fef3c7,stroke:#b45309,color:#78350f,stroke-width:1.5px
+		class person,web,health implemented
+		class api next
+		class sports,quant,risk,ai,market planned
+```
+
+## 🧰 Technology Choices
+
+| Layer | Choice | Role |
+| --- | --- | --- |
+| API and quantitative code | Python + FastAPI | Service endpoints, analysis, and future trading logic |
+| Web dashboard | Next.js + React + TypeScript | User interface and future portfolio views |
+| Styling | Tailwind CSS | Dashboard layout and visual styling |
+| Backend tests | pytest + FastAPI test client | Check API behavior locally |
+| Hosting | Azure, later | Consider after the local workflow is established |
+
+The current local setup was verified with Python 3.13, Node.js 24, and npm 12. Exact patch versions may differ by machine.
+
+## ▶️ Run Locally
+
+Start each application in its own terminal from the repository root.
+
+### 1. Backend
+
+First-time setup:
+
+```sh
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r backend/requirements.txt
+```
+
+Start the API:
+
+```sh
+python -m uvicorn app.main:app --reload --app-dir backend
+```
+
+Check [`http://127.0.0.1:8000/health`](http://127.0.0.1:8000/health) for the health response, or open [`http://127.0.0.1:8000/docs`](http://127.0.0.1:8000/docs) for FastAPI's local API documentation.
+
+### 2. Dashboard
+
+```sh
+cd frontend
+npm ci
+npm run dev
+```
+
+Open [`http://localhost:3000`](http://localhost:3000). Keep the development server running in that terminal.
+
+### 3. Checks
+
+From the repository root, with `.venv` active:
+
+```sh
+python -m pytest
+```
+
+From `frontend`, run:
+
+```sh
+npm run lint
+npm run build
+```
+
+## 🗺️ Build Roadmap
+
+| Milestone | Goal | State |
+| --- | --- | --- |
+| 1. Local foundation | API health check, test, and dashboard starter | ✅ Complete |
+| 2. Local connection | Show backend health in the dashboard | ➡️ Next |
+| 3. Sports research | Data contracts, historical data, features, and evaluation | 🧭 Planned |
+| 4. Simulation | Probability estimates, fees/slippage, and paper positions | 🧭 Planned |
+| 5. Risk controls | Explicit limits, duplicate protection, and emergency stop | 🧭 Planned |
+| 6. Cloud deployment | Review service choices and costs, then deploy the local app | ⏳ Later |
+
+## 📐 Research Principles
+
+The quantitative model should produce and evaluate probabilities; an LLM may help gather context and explain results, but it must not independently authorize orders.
+
+1. Gather and validate historical sports data and market prices.
+2. Engineer features and train against labeled sports outcomes.
+3. Use chronological, out-of-sample or walk-forward evaluation; measure calibration as well as predictive accuracy.
+4. Compare estimates with executable prices, fees, and slippage.
+5. Record hypothetical signals, then evaluate them in simulation before paper trading.
+6. Track model versions and promote changes only against documented criteria.
+
+Jane Street's public research can inspire methods such as feature engineering and walk-forward validation. Its financial competition data is not a substitute for sports data, and external code or datasets must be reviewed for license and suitability before use.
+
+## 🛡️ Guardrails
+
+| Mode | What it means | Initial policy |
+| --- | --- | --- |
+| Research | Analyze data and record hypothetical signals | ✅ Start here |
+| Simulation / paper | Test order and portfolio behavior without live funds | ✅ Before any live consideration |
+| Live execution | Submit real orders through a provider | 🚫 Not implemented; keep disabled |
+
+Any future execution flow must pass deterministic risk checks, use separate engine budgets, prevent duplicate orders, enforce position and loss limits, and support an emergency stop. Verify platform access, jurisdiction, and current requirements independently before considering real-money activity. Never commit API keys, tokens, or account credentials.
+
+## 📁 Repository Map
 
 ```text
 backend/
-	app/
-		api/routes/             FastAPI endpoints
-		engines/sports/         Sports market data and simulation
-		research/
-			quantitative/         Probability models, features, validation, backtests
-			datasets/             Dataset metadata and local data interfaces
-		ai/                     Structured research and explanations
-		risk/                   Limits and trade validation
-		execution/              Paper execution and scheduling
-		storage/                Persistence interfaces and adapters
-	tests/
+	app/main.py             FastAPI app and health endpoint
+	requirements.txt        Python dependencies
+	tests/test_main.py      Health endpoint test
 frontend/
-	app/                      Next.js routes and pages
-	components/               Shared UI components
-	features/sports/           Sports research and portfolio views
-	lib/                       API client and shared utilities
-infrastructure/
-	azure/                    Azure deployment configuration
-docs/                        Architecture and operational notes
-.github/
-	workflows/                 CI and deployment workflows
+	app/                    Next.js App Router pages and styles
+	AGENTS.md               Next.js guidance for coding agents
+	package.json            Frontend scripts and dependencies
+docs/
+	getting-started.md      Verified local setup and next checkpoint
+infrastructure/azure/     Reserved for a later deployment
+.github/workflows/        Reserved for CI and deployment workflows
+pytest.ini                Root pytest configuration
+README.md                 Project overview and local commands
 ```
 
-The stock engine can be added under `backend/app/engines/stocks/` when the sports workflow is established. Keep provider-specific integrations behind clear interfaces so research and simulation do not depend on live account access.
+The future sports engine, research, risk, and storage modules will be added when each has a clear job and a small testable milestone. A stock engine can follow the same shared architecture later.
 
-## Research and Decision Flow
+## 🤝 Development Style
 
-1. Collect and validate historical sports data and market prices.
-2. Engineer features and train probability models against labeled sports outcomes.
-3. Evaluate with chronological, out-of-sample or walk-forward validation; report calibration and other relevant metrics.
-4. Compare model probabilities with executable market prices, accounting for fees and slippage.
-5. Record research signals and simulated trades, then paper trade strategies before considering any production execution.
-6. Promote model versions only against documented evaluation criteria.
-
-Jane Street's public research and competitions are potential sources of quantitative methods and learning material, not ready-made sports models. Financial-market competition data cannot substitute for labeled sports data. Review licenses before using external code or datasets, and keep third-party projects separate rather than copying whole repositories into this project.
-
-## Safety and Operating Modes
-
-- **Research:** analyze and record hypothetical opportunities; do not submit orders.
-- **Paper trading:** simulate order lifecycle and portfolio effects against available market data.
-- **Live trading:** out of scope for the initial build. It must remain explicitly disabled until platform access, legal eligibility, risk limits, failure handling, and extended paper-trading results have been independently reviewed.
-
-Any future execution path should pass through deterministic risk checks, have separate budgets per engine, prevent duplicate orders, enforce position and loss limits, and support an emergency stop. Never commit API keys, tokens, or account credentials.
-
-## Getting Started
-
-Start with the [Getting Started Guide](docs/getting-started.md). It begins with a read-only check of your repository and installed tools; we will choose the next step after reviewing those results together.
-
-Do not provision cloud resources or connect real trading credentials as part of the initial setup. Confirm actual service pricing and jurisdiction/platform requirements before enabling paid services or any real-money activity.
+We keep changes small: understand a task, implement one piece, run its focused check, and only then move on. See the [Getting Started Guide](docs/getting-started.md) for the current local workflow.

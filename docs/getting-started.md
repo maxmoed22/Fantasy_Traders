@@ -1,38 +1,60 @@
 # Getting Started
 
-We'll build Fantasy Traders one small, verified step at a time. You should run the commands and make the implementation changes; use Copilot for explanations, debugging, and reviewing your work. Don't move to a later step until the current checkpoint is understood and working.
+Fantasy Traders is being built in small, verified steps. Run the commands yourself, pause at each checkpoint, and use Copilot for explanations, debugging, and review. The current foundation is working locally; the next milestone is connecting the dashboard to the backend health endpoint.
 
-## Step 1: Inspect Your Environment
+## Prerequisites
 
-This step only reads information. It should not install packages, change files, connect trading accounts, or create cloud resources.
+- Python 3.13 or a compatible newer version
+- Node.js 24 or a compatible current LTS version, with npm
+- VS Code and this repository open at its root
 
-Open the repository folder in VS Code, choose **Terminal > New Terminal**, and confirm the terminal is at the repository root. Run these commands one at a time:
+Azure CLI is not required for local development. Do not create cloud resources or connect trading credentials during these steps.
+
+## Start The Backend
+
+Create the virtual environment and install Python dependencies once:
 
 ```sh
-pwd
-git status --short --branch
-find . -maxdepth 2 -type f -not -path './.git/*' -not -path './node_modules/*' -not -path './.venv/*' | sort
-python3 --version
-node --version
-npm --version
-az version
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r backend/requirements.txt
 ```
 
-If a command is not recognized or returns an error, keep the output; don't install or fix anything yet. Azure CLI is optional at this stage. Do not run `az login` or share credentials, tokens, account identifiers, or secrets.
+Start the API from the repository root:
 
-### Checkpoint
+```sh
+python -m uvicorn app.main:app --reload --app-dir backend
+```
 
-Share the output of these checks, removing any personal information you don't want to disclose. We will use it to pick compatible Python and Node versions and decide the next single task. If `az version` is unavailable, just say so; Azure setup can wait.
+Verify `http://127.0.0.1:8000/health` returns `{"status":"ok"}`. The server stays active in this terminal; use a second terminal for the frontend or tests.
 
-## What Comes Later
+## Start The Dashboard
 
-We will take these in order, pausing after each working checkpoint:
+In a second terminal:
 
-1. Select and document compatible local Python and Node versions.
-2. Create and run the smallest FastAPI backend, then add a health check and one test.
-3. Initialize the Next.js dashboard and run it locally.
-4. Connect the dashboard to the backend and verify the local workflow.
-5. Add sports-market research and simulation interfaces before any provider integration.
-6. Consider Azure only after the local application works and costs are reviewed.
+```sh
+cd frontend
+npm ci
+npm run dev
+```
 
-The first implementation should stay in research or simulation mode. Live trading, API credentials, and paid cloud resources are not part of these initial steps.
+Open `http://localhost:3000`. The dashboard and API currently run independently; connecting them is the next development milestone.
+
+## Verify Changes
+
+With the Python environment active, run tests from the repository root:
+
+```sh
+python -m pytest
+```
+
+From `frontend`, run the available checks:
+
+```sh
+npm run lint
+npm run build
+```
+
+## Working Agreement
+
+Make one small change at a time. Run the narrowest relevant check, understand the result, and then choose the next change. The first release stays in research and simulation mode; there is no live order execution. Never commit secrets, API keys, or account credentials.
