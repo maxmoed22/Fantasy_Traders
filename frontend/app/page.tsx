@@ -1,4 +1,5 @@
 import HealthStatus from "./health-status";
+import SampleQuoteCard from "./sample-quote";
 
 export default function Home() {
   return (
@@ -23,10 +24,7 @@ export default function Home() {
             Overview
           </h2>
           <div className="mt-4 border-t border-zinc-300 py-6 dark:border-zinc-700">
-            <p className="font-medium">No market data connected</p>
-            <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
-              Sports research will appear here once a data source is configured.
-            </p>
+            <SampleQuoteCard />
           </div>
         </section>
       </main>
