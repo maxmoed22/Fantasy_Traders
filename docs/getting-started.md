@@ -1,6 +1,6 @@
 # Getting Started
 
-Fantasy Traders is being built in small, verified steps. Run the commands yourself, pause at each checkpoint, and use Copilot for explanations, debugging, and review. The local dashboard now has a header, an Overview empty state, and a live backend health indicator. The next milestone is to define and test a sports-market quote shape using sample data, without connecting an external provider yet.
+Fantasy Traders is being built in small, verified steps. Run the commands yourself, pause at each checkpoint, and use Copilot for explanations, debugging, and review. The local dashboard now shows API health and a clearly labeled synthetic quote with its timestamp in Eastern time. No external market provider is connected. The next milestone is to choose a suitable historical sports dataset and review its license and fields.
 
 ## Prerequisites
 
@@ -43,7 +43,7 @@ Start the dashboard:
 npm run dev
 ```
 
-Open `http://localhost:3000`. With the backend running, the page should show `API status: online`; if the backend is stopped, it should show `offline`.
+Open `http://localhost:3000`. With the backend running, the page should show `API status: online` and a synthetic sample quote. The sample is demonstration data, not a live market price.
 
 ## Verify Changes
 
@@ -62,4 +62,4 @@ npm run build
 
 ## Working Agreement
 
-Make one small change at a time. Run the narrowest relevant check, understand the result, and then choose the next change. The next development task is a small, provider-independent sports-market data model with focused tests. The first release stays in research and simulation mode; there is no live order execution. Never commit secrets, API keys, or account credentials.
+Make one small change at a time. Run the narrowest relevant check, understand the result, and then choose the next change. The next development task is to select and document a historical sports dataset before building probability models. The first release stays in research and simulation mode; there is no live order execution. Never commit secrets, API keys, or account credentials.

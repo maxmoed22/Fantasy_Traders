@@ -8,11 +8,12 @@
 
 | Area | Working today | Status |
 | --- | --- | --- |
-| Backend | FastAPI `GET /health` endpoint and two passing tests | ✅ Foundation |
-| Dashboard | Header, API health indicator, and Overview empty state | ✅ Connected locally |
+| Backend | Health endpoint, validated quote model, synthetic quote endpoint, and six passing tests | ✅ Local foundation |
+| Dashboard | Header, API health indicator, and synthetic quote card | ✅ Connected locally |
 | Frontend checks | ESLint and production build pass | ✅ Verified |
-| Sports data model | Define a typed market quote and test it with sample data | ➡️ Next milestone |
-| Sports data, models, and simulation | Not implemented | 🧭 Planned |
+| Market data | Synthetic sample only; no provider or live data connected | 🧪 Demo only |
+| Historical sports data | Select a suitable dataset and review its license | ➡️ Next milestone |
+| Sports models and simulation | Not implemented | 🧭 Planned |
 | Live trading and Azure deployment | Not configured | 🔒 Out of scope for now |
 
 ## 🧩 How The Pieces Fit
@@ -21,10 +22,12 @@ Green nodes are implemented, blue marks the next local milestone, and amber node
 
 ```mermaid
 flowchart LR
-		person["👤 You"] --> web["🖥️ Next.js dashboard<br/>Header + Overview"]
-		web -->|"GET /health"| api["⚡ FastAPI<br/>GET /health"]
+		person["👤 You"] --> web["🖥️ Next.js dashboard<br/>Header + synthetic quote"]
+		web -->|"GET /health"| api["⚡ FastAPI<br/>Local endpoints"]
+		web -->|"GET /sports/quotes/sample"| api
 		api --> health["✅ { status: ok }"]
-		health -. "Next: define typed sports data" .-> contract["📄 Sports market quote<br/>and fixture tests"]
+		api --> quote["🧪 Synthetic quote endpoint<br/>Validated model + UTC"]
+		quote -. "Next: select licensed historical data" .-> history["📚 Historical sports dataset"]
 		api -. "planned" .-> sports["🏟️ Sports research<br/>and simulation"]
 		sports --> quant["📊 Probability models<br/>and backtesting"]
 		sports --> risk["🛡️ Deterministic<br/>risk checks"]
@@ -34,8 +37,8 @@ flowchart LR
 		classDef implemented fill:#dcfce7,stroke:#15803d,color:#14532d,stroke-width:1.5px
 		classDef next fill:#dbeafe,stroke:#1d4ed8,color:#1e3a8a,stroke-width:1.5px
 		classDef planned fill:#fef3c7,stroke:#b45309,color:#78350f,stroke-width:1.5px
-		class person,web,api,health implemented
-		class contract next
+		class person,web,api,health,quote implemented
+		class history next
 		class sports,quant,risk,ai,market planned
 ```
 
@@ -104,12 +107,13 @@ npm run build
 | --- | --- | --- |
 | 1. Local foundation | API health check, test, and dashboard starter | ✅ Complete |
 | 2. Local connection | Show backend health in the dashboard | ✅ Complete |
-| 3. Dashboard shell | Remove starter content; add header and an honest Overview empty state | ✅ Complete |
-| 4. Sports data model | Define a normalized quote shape and test it with sample data | ➡️ Next |
-| 5. Sports research | Historical data, features, probability estimation, and evaluation | 🧭 Planned |
-| 6. Simulation | Fees, slippage, and paper positions | 🧭 Planned |
-| 7. Risk controls | Explicit limits, duplicate protection, and emergency stop | 🧭 Planned |
-| 8. Cloud deployment | Review service choices and costs, then deploy the local app | ⏳ Later |
+| 3. Dashboard shell | Header and Overview section | ✅ Complete |
+| 4. Synthetic quote | Validate a sample quote and display it in the dashboard | ✅ Complete |
+| 5. Historical sports data | Choose a suitable dataset and review its license and fields | ➡️ Next |
+| 6. Sports research | Features, probability estimation, and chronological evaluation | 🧭 Planned |
+| 7. Simulation | Fees, slippage, and paper positions | 🧭 Planned |
+| 8. Risk controls | Explicit limits, duplicate protection, and emergency stop | 🧭 Planned |
+| 9. Cloud deployment | Review service choices and costs, then deploy the local app | ⏳ Later |
 
 ## 📐 Research Principles
 
