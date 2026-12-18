@@ -1,6 +1,6 @@
 # 🏟️ Fantasy Traders
 
-**Sports-market research, built one small and verified step at a time.**
+**NBA moneyline research (with a parallel stock-learning track), built one small and verified step at a time.**
 
 > 🧪 **Current mode: local development and research only.** There are no live market integrations, model-driven recommendations, or order execution paths yet.
 
@@ -8,11 +8,11 @@
 
 | Area | Working today | Status |
 | --- | --- | --- |
-| Backend | Health endpoint, validated quote model, synthetic quote endpoint, and six passing tests | ✅ Local foundation |
+| Backend | Health endpoint, validated sports and stock quote models, synthetic quote endpoint, and nine passing tests | ✅ Local foundation |
 | Dashboard | Header, API health indicator, and synthetic quote card | ✅ Connected locally |
 | Frontend checks | ESLint and production build pass | ✅ Verified |
 | Market data | Synthetic sample only; no provider or live data connected | 🧪 Demo only |
-| Historical sports data | Select a suitable dataset and review its license | ➡️ Next milestone |
+| Historical NBA data | DunkAPI chosen provisionally; provider-neutral data interface with synthetic data comes first | ➡️ Next milestone |
 | Sports models and simulation | Not implemented | 🧭 Planned |
 | Live trading and Azure deployment | Not configured | 🔒 Out of scope for now |
 
@@ -27,7 +27,7 @@ flowchart LR
 		web -->|"GET /sports/quotes/sample"| api
 		api --> health["✅ { status: ok }"]
 		api --> quote["🧪 Synthetic quote endpoint<br/>Validated model + UTC"]
-		quote -. "Next: select licensed historical data" .-> history["📚 Historical sports dataset"]
+		quote -. "Next: NBA data interface (DunkAPI)" .-> history["📚 Historical NBA dataset"]
 		api -. "planned" .-> sports["🏟️ Sports research<br/>and simulation"]
 		sports --> quant["📊 Probability models<br/>and backtesting"]
 		sports --> risk["🛡️ Deterministic<br/>risk checks"]
@@ -41,6 +41,15 @@ flowchart LR
 		class history next
 		class sports,quant,risk,ai,market planned
 ```
+
+## 🎯 Scope And Data Decisions
+
+- **Focus:** NBA regular-season moneyline markets, in research and paper/simulation mode only.
+- **Provisional data provider:** DunkAPI. Its terms allow storage, research, model training, and backtesting, but not redistribution of its data (including raw odds). Confirm the current terms before relying on them.
+- **No look-ahead bias:** pregame predictions use the latest pre-tip odds snapshot. Closing lines are only a benchmark for evaluation.
+- **Timestamps:** stored in UTC, displayed in Eastern time.
+- **Stock track:** a parallel learning track starts with a validated `StockQuote` model, then a paper-only adapter (for example Alpaca paper) later. No keys are configured yet.
+- **Secrets:** API keys stay out of Git and out of chat; use environment variables.
 
 ## 🧰 Technology Choices
 
@@ -109,7 +118,7 @@ npm run build
 | 2. Local connection | Show backend health in the dashboard | ✅ Complete |
 | 3. Dashboard shell | Header and Overview section | ✅ Complete |
 | 4. Synthetic quote | Validate a sample quote and display it in the dashboard | ✅ Complete |
-| 5. Historical sports data | Choose a suitable dataset and review its license and fields | ➡️ Next |
+| 5. NBA data interface | Provider-neutral game and odds models with synthetic data, then a small DunkAPI test | ➡️ Next |
 | 6. Sports research | Features, probability estimation, and chronological evaluation | 🧭 Planned |
 | 7. Simulation | Fees, slippage, and paper positions | 🧭 Planned |
 | 8. Risk controls | Explicit limits, duplicate protection, and emergency stop | 🧭 Planned |
@@ -142,9 +151,11 @@ Any future execution flow must pass deterministic risk checks, use separate engi
 
 ```text
 backend/
-	app/main.py             FastAPI app and health endpoint
+	app/main.py             FastAPI app, health and synthetic quote endpoints
+	app/sports_market.py    Sports quote model (UTC-normalized)
+	app/stock_market.py     Stock quote model (UTC-normalized)
 	requirements.txt        Python dependencies
-	tests/test_main.py      Health endpoint test
+	tests/                  Endpoint and model tests
 frontend/
 	app/                    Next.js App Router pages and styles
 	AGENTS.md               Next.js guidance for coding agents
