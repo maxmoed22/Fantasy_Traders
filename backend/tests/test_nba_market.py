@@ -16,6 +16,7 @@ def test_valid_snapshot():
         observed_at=datetime.fromisoformat("2025-01-15T18:00:00-05:00"),
         home_moneyline=-150,
         away_moneyline=130,
+        sportsbook="DraftKings",
     )
     assert snapshot.tip_off_at.isoformat() == "2025-01-16T00:00:00+00:00"
     assert snapshot.observed_at.isoformat() == "2025-01-15T23:00:00+00:00"
@@ -31,6 +32,7 @@ def test_tip_off_at_rejects_timezone_free_datetime():
             observed_at=datetime.fromisoformat("2025-01-15T18:00:00-05:00"),
             home_moneyline=-150,
             away_moneyline=130,
+            sportsbook="DraftKings",
         )
 
 
@@ -44,6 +46,7 @@ def test_moneyline_rejects_values_with_magnitude_below_100():
             observed_at=datetime.fromisoformat("2025-01-15T18:00:00-05:00"),
             home_moneyline=50,
             away_moneyline=130,
+            sportsbook="DraftKings",
         )
 
 
@@ -57,6 +60,7 @@ def test_teams_must_be_different():
             observed_at=datetime.fromisoformat("2025-01-15T18:00:00-05:00"),
             home_moneyline=-150,
             away_moneyline=130,
+            sportsbook="DraftKings",
         )
 
 
@@ -70,6 +74,7 @@ def test_observed_at_must_be_before_tip_off():
             observed_at=datetime.fromisoformat("2025-01-15T20:00:00-05:00"),
             home_moneyline=-150,
             away_moneyline=130,
+            sportsbook="DraftKings",
         )
 
 

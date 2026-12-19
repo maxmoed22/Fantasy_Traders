@@ -1,4 +1,4 @@
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
 import pytest
 from pydantic import ValidationError
@@ -12,7 +12,7 @@ def test_observed_at_is_normalized_to_utc():
         event_name="Example game",
         outcome="Home team wins",
         price=0.54,
-        observed_at="2025-01-15T12:00:00-05:00",
+        observed_at=datetime.fromisoformat("2025-01-15T12:00:00-05:00"),
     )
 
     assert quote.observed_at.isoformat() == "2025-01-15T17:00:00+00:00"
@@ -36,5 +36,5 @@ def test_price_must_be_between_0_and_1():
             event_name="Example game",
             outcome="Home team wins",
             price=1.01,
-            observed_at="2025-01-15T12:00:00Z",
+            observed_at=datetime.fromisoformat("2025-01-15T12:00:00Z"),
         )

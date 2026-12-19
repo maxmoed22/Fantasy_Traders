@@ -16,4 +16,5 @@ class SyntheticNbaProvider:
             away_moneyline=130,
             observed_at=observed_at,
             tip_off_at=tip_off_at,
+            sportsbook="DraftKings",
         )

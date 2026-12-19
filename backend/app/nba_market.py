@@ -7,6 +7,7 @@ class NbaMoneylineSnapshot(BaseModel):
     game_id: str = Field(min_length=1)
     home_team: str = Field(min_length=1)
     away_team: str = Field(min_length=1)
+    sportsbook: str = Field(min_length=1)
     tip_off_at: datetime
     observed_at: datetime
     home_moneyline: int
