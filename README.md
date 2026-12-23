@@ -8,11 +8,11 @@
 
 | Area | Working today | Status |
 | --- | --- | --- |
-| Backend | Health endpoint, validated sports and stock quote models, synthetic quote endpoint, and nine passing tests | ✅ Local foundation |
+| Backend | Health endpoint, validated sports and stock quote models, synthetic quote endpoint, DunkAPI client/mapper, and 26 passing tests | ✅ Local foundation |
 | Dashboard | Header, API health indicator, and synthetic quote card | ✅ Connected locally |
 | Frontend checks | ESLint and production build pass | ✅ Verified |
-| Market data | Synthetic sample only; no provider or live data connected | 🧪 Demo only |
-| Historical NBA data | DunkAPI chosen provisionally; provider-neutral data interface with synthetic data comes first | ➡️ Next milestone |
+| Market data | Synthetic sample and offline DunkAPI fixtures; no live provider call or key configured | 🧪 Demo and mock tests |
+| Historical NBA data | DunkAPI chosen provisionally; offline provider-neutral mapping is implemented | ✅ Offline adapter |
 | Sports models and simulation | Not implemented | 🧭 Planned |
 | Live trading and Azure deployment | Not configured | 🔒 Out of scope for now |
 
@@ -118,7 +118,7 @@ npm run build
 | 2. Local connection | Show backend health in the dashboard | ✅ Complete |
 | 3. Dashboard shell | Header and Overview section | ✅ Complete |
 | 4. Synthetic quote | Validate a sample quote and display it in the dashboard | ✅ Complete |
-| 5. NBA data interface | Provider-neutral game and odds models with synthetic data, then a small DunkAPI test | ➡️ Next |
+| 5. NBA data interface | Provider-neutral models, DunkAPI response mapper, and mocked HTTP client | ✅ Complete offline; live client next |
 | 6. Sports research | Features, probability estimation, and chronological evaluation | 🧭 Planned |
 | 7. Simulation | Fees, slippage, and paper positions | 🧭 Planned |
 | 8. Risk controls | Explicit limits, duplicate protection, and emergency stop | 🧭 Planned |
@@ -151,11 +151,14 @@ Any future execution flow must pass deterministic risk checks, use separate engi
 
 ```text
 backend/
-	app/main.py             FastAPI app, health and synthetic quote endpoints
-	app/sports_market.py    Sports quote model (UTC-normalized)
-	app/stock_market.py     Stock quote model (UTC-normalized)
-	requirements.txt        Python dependencies
-	tests/                  Endpoint and model tests
+	app/main.py                 FastAPI app, health and synthetic quote endpoints
+	app/sports_market.py        Sports quote model (UTC-normalized)
+	app/stock_market.py         Stock quote model (UTC-normalized)
+	app/nba_market.py           NBA moneyline snapshot model
+	app/dunkapi_client.py       DunkAPI HTTP request client
+	app/dunkapi_mapper.py       DunkAPI response-to-snapshot mapper
+	requirements.txt            Python dependencies
+	tests/                      Endpoint, model, mapper, and client tests
 frontend/
 	app/                    Next.js App Router pages and styles
 	AGENTS.md               Next.js guidance for coding agents
