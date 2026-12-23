@@ -61,6 +61,7 @@ class DunkApiMapper:
             observed_at=observed_at,
             tip_off_at=tip_off_at,
         )
+
     def map_game_for_sportsbook(
         self,
         game: dict[str, Any],
@@ -81,7 +82,7 @@ class DunkApiMapper:
                 return self.map_to_moneyline_snapshot(game, book)
 
         return None
-    
+
     def map_games_for_sportsbook(
         self,
         games: list[dict[str, Any]],
@@ -93,3 +94,18 @@ class DunkApiMapper:
             if snapshot is not None:
                 snapshots.append(snapshot)
         return snapshots
+
+    def map_response_for_sportsbook(
+        self,
+        response: dict[str, Any],
+        preferred_sportsbook: str,
+    ) -> list[NbaMoneylineSnapshot]:
+        data = response.get("data")
+        if not isinstance(data, dict):
+            return []
+
+        games = data.get("games")
+        if not isinstance(games, list):
+            return []
+
+        return self.map_games_for_sportsbook(games, preferred_sportsbook)

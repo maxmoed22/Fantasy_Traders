@@ -186,3 +186,43 @@ def test_maps_valid_games_and_skips_invalid_games():
 
     assert len(snapshots) == 1
     assert snapshots[0].game_id == "game-1"
+
+
+def test_maps_dunkapi_response_for_sportsbook():
+    mapper = DunkApiMapper()
+    response = {
+        "data": {
+            "games": [
+                {
+                    "game_id": "game-1",
+                    "starts_at": "2025-01-15T19:00:00-05:00",
+                    "home": {"name": "Boston Celtics"},
+                    "away": {"name": "New York Knicks"},
+                    "books": [
+                        {
+                            "provider": "DraftKings",
+                            "home_ml_close": -150,
+                            "away_ml_close": 130,
+                            "captured_at": "2025-01-15T18:54:00-05:00",
+                        }
+                    ],
+                }
+            ]
+        }
+    }
+    snapshots = mapper.map_response_for_sportsbook(
+        response,
+        "DraftKings",
+    )
+
+    assert len(snapshots) == 1
+    assert snapshots[0].game_id == "game-1"
+
+
+def test_returns_empty_list_for_missing_games():
+    response = {"data": {}}
+
+    assert DunkApiMapper().map_response_for_sportsbook(
+        response,
+        "DraftKings",
+    ) == []
