@@ -8,11 +8,11 @@
 
 | Area | Working today | Status |
 | --- | --- | --- |
-| Backend | Health endpoint, validated sports and stock quote models, synthetic quote endpoint, DunkAPI client/mapper, and 26 passing tests | ✅ Local foundation |
+| Backend | Health endpoint, validated sports and stock quote models, synthetic quote endpoint, DunkAPI client/mapper/date loader, SQLite snapshot store, and 38 passing tests | ✅ Local foundation |
 | Dashboard | Header, API health indicator, and synthetic quote card | ✅ Connected locally |
 | Frontend checks | ESLint and production build pass | ✅ Verified |
-| Market data | Synthetic sample, offline DunkAPI fixtures, mocked HTTP client, and one successful live `get_odds` smoke test | ✅ Adapter verified |
-| Historical NBA data | DunkAPI chosen provisionally; provider-neutral mapping and live one-game retrieval are implemented | ✅ Live smoke test |
+| Market data | Synthetic sample, offline DunkAPI fixtures, mocked HTTP client, and live one-game/date requests | ✅ Adapter verified |
+| Historical NBA data | DunkAPI chosen provisionally; provider-neutral mapping, one-game retrieval, date support, and SQLite caching are implemented | ✅ Data layer |
 | Sports models and simulation | Not implemented | 🧭 Planned |
 | Live trading and Azure deployment | Not configured | 🔒 Out of scope for now |
 
@@ -126,8 +126,8 @@ This consumes one API call. It does not collect a season or expose the API key i
 | 2. Local connection | Show backend health in the dashboard | ✅ Complete |
 | 3. Dashboard shell | Header and Overview section | ✅ Complete |
 | 4. Synthetic quote | Validate a sample quote and display it in the dashboard | ✅ Complete |
-| 5. NBA data interface | Provider-neutral models, DunkAPI HTTP client, response mapper, and one-game live smoke test | ✅ Complete |
-| 6. Sports research | Features, probability estimation, and chronological evaluation | 🧭 Planned |
+| 5. NBA data interface | Provider-neutral models, DunkAPI HTTP client, response mapper, date loader, and SQLite cache | ✅ Complete |
+| 6. Sports research | Features, probability estimation, and chronological evaluation | ➡️ Next |
 | 7. Simulation | Fees, slippage, and paper positions | 🧭 Planned |
 | 8. Risk controls | Explicit limits, duplicate protection, and emergency stop | 🧭 Planned |
 | 9. Cloud deployment | Review service choices and costs, then deploy the local app | ⏳ Later |
@@ -166,6 +166,8 @@ backend/
 	app/dunkapi_client.py       DunkAPI HTTP request client
 	app/dunkapi_mapper.py       DunkAPI response-to-snapshot mapper
 	app/dunkapi_smoke_test.py   One-game live DunkAPI verification script
+	app/dunkapi_date_loader.py  Load and store all DraftKings snapshots for one date
+	app/nba_snapshot_store.py   SQLite persistence for NBA moneyline snapshots
 	requirements.txt            Python dependencies
 	tests/                      Endpoint, model, mapper, and client tests
 frontend/
