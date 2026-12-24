@@ -33,6 +33,10 @@ def feature(game_id: str) -> GameFeatures:
         away_win_pct=0.4,
         home_avg_margin=3.0,
         away_avg_margin=-2.0,
+        elo_difference=25.0,
+        head_to_head_win_pct=0.6,
+        home_back_to_back=False,
+        away_back_to_back=False,
         home_won=True,
     )
 

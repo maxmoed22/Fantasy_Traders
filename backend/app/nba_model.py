@@ -28,6 +28,8 @@ def evaluate_logistic_model(
             feature.away_win_pct,
             feature.home_avg_margin,
             feature.away_avg_margin,
+            feature.elo_difference,
+            feature.head_to_head_win_pct,
         ]
         return [0.0 if value is None else float(value) for value in values]
 
@@ -142,6 +144,8 @@ def walk_forward_probabilities(
             feature.away_win_pct,
             feature.home_avg_margin,
             feature.away_avg_margin,
+            feature.elo_difference,
+            feature.head_to_head_win_pct,
         ]
         return [0.0 if value is None else float(value) for value in values]
 

@@ -49,6 +49,10 @@ def test_logistic_model_needs_enough_training_rows():
             away_win_pct=0.4,
             home_avg_margin=3.0,
             away_avg_margin=-2.0,
+            elo_difference=25.0,
+            head_to_head_win_pct=0.6,
+            home_back_to_back=False,
+            away_back_to_back=False,
             home_won=bool(index % 2),
         )
         for index in range(5)
@@ -73,6 +77,10 @@ def test_walk_forward_probabilities_returns_test_rows_only():
             away_win_pct=0.4,
             home_avg_margin=3.0,
             away_avg_margin=-2.0,
+            elo_difference=25.0,
+            head_to_head_win_pct=0.6,
+            home_back_to_back=False,
+            away_back_to_back=False,
             home_won=bool(index % 2),
         )
         for index in range(6)
@@ -98,6 +106,10 @@ def test_walk_forward_probabilities_skips_unfinished_rows():
             away_win_pct=0.4,
             home_avg_margin=3.0,
             away_avg_margin=-2.0,
+            elo_difference=25.0,
+            head_to_head_win_pct=0.6,
+            home_back_to_back=False,
+            away_back_to_back=False,
             home_won=None if index == 3 else bool(index % 2),
         )
         for index in range(6)

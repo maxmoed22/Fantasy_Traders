@@ -33,6 +33,26 @@ def by_id(features):
     return {item.game_id: item for item in features}
 
 
+def test_elo_starts_at_1500_and_updates_after_a_result():
+    features = build_features([
+        game("g1", "A", "B", 10, 110, 100),
+        game("g2", "A", "C", 11, 90, 95),
+    ])
+
+    assert features[0].elo_difference == 0
+    assert features[1].elo_difference > 0
+
+
+def test_head_to_head_uses_only_prior_games():
+    features = build_features([
+        game("g1", "A", "B", 10, 110, 100),
+        game("g2", "A", "B", 11, 90, 95),
+    ])
+
+    assert features[0].head_to_head_win_pct is None
+    assert features[1].head_to_head_win_pct == 1.0
+
+
 def test_back_to_back_and_recent_form():
     features = by_id(
         build_features(
@@ -47,6 +67,21 @@ def test_back_to_back_and_recent_form():
     assert features["g2"].away_win_pct == 1.0
     assert features["g2"].away_avg_margin == 10
     assert features["g2"].home_rest_days is None
+
+
+def test_back_to_back_flag():
+    features = by_id(
+        build_features(
+            [
+                game("g1", "A", "B", 10, 110, 100),
+                game("g2", "A", "C", 11, 100, 90),
+                game("g3", "C", "A", 12, 90, 95),
+            ]
+        )
+    )
+
+    assert features["g2"].home_back_to_back is True
+    assert features["g3"].away_back_to_back is True
 
 
 def test_rest_days_counts_full_days_off():
@@ -67,6 +102,18 @@ def test_a_game_never_uses_its_own_result():
 
     assert features[0].home_win_pct is None
     assert features[0].home_won is True
+
+
+def test_postponed_game_is_not_used_as_a_result():
+    postponed = game("g1", "A", "B", 10, 110, 100)
+    postponed = postponed.model_copy(
+        update={"winner": None, "home_score": None, "away_score": None}
+    )
+
+    features = build_features([postponed])
+
+    assert features[0].home_won is None
+    assert features[0].elo_difference == 0
 
 
 def test_results_before_they_could_be_final_are_ignored():
