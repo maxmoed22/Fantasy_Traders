@@ -1,7 +1,11 @@
 from datetime import datetime, timezone
 
 from app.nba_market import NbaMoneylineSnapshot
-from app.nba_model import chronological_home_win_probability
+from app.nba_features import GameFeatures
+from app.nba_model import (
+    chronological_home_win_probability,
+    evaluate_logistic_model,
+)
 
 
 def snapshot(game_id: str, hour: int, winner: str) -> NbaMoneylineSnapshot:
@@ -32,6 +36,30 @@ def test_chronological_model_uses_only_previous_games():
     assert result["predictions"] == 2
     assert result["correct"] == 1
     assert result["accuracy"] == 0.5
+
+
+def test_logistic_model_needs_enough_training_rows():
+    features = [
+        GameFeatures(
+            game_id=f"game-{index}",
+            market_home_probability=0.55,
+            home_rest_days=2,
+            away_rest_days=1,
+            home_win_pct=0.6,
+            away_win_pct=0.4,
+            home_avg_margin=3.0,
+            away_avg_margin=-2.0,
+            home_won=bool(index % 2),
+        )
+        for index in range(5)
+    ]
+
+    result = evaluate_logistic_model(features, train_size=4)
+
+    assert result["predictions"] == 1
+    assert 0.0 <= result["accuracy"] <= 1.0
+    assert 0.0 <= result["brier_score"] <= 1.0
+    assert result["log_loss"] > 0
 
 
 def test_chronological_model_needs_at_least_two_games():
