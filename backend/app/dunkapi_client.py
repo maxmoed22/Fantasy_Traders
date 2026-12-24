@@ -31,3 +31,31 @@ class DunkApiClient:
             raise ValueError("DunkAPI response must be a dictionary")
 
         return response_data
+
+    def get_odds_for_date(self, date: str) -> dict[str, Any]:
+        if not date:
+            raise ValueError("date is required")
+        url = "https://mcp.dunkapi.com/v1/get_odds"
+        headers = {
+            "Content-Type": "application/json",
+            "x-api-key": self.api_key,
+        }
+
+        payload = {
+            "date": date,
+            "league": "nba",
+        }
+
+        response = httpx.post(
+            url,
+            headers=headers,
+            json=payload,
+            timeout=10.0,
+        )
+        
+        response.raise_for_status()
+        response_data = response.json()
+        if not isinstance(response_data, dict):
+            raise ValueError("DunkAPI response must be a dictionary")
+
+        return response_data
