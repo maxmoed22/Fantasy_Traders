@@ -62,6 +62,54 @@ def test_logistic_model_needs_enough_training_rows():
     assert result["log_loss"] > 0
 
 
+def test_walk_forward_probabilities_returns_test_rows_only():
+    features = [
+        GameFeatures(
+            game_id=f"game-{index}",
+            market_home_probability=0.55,
+            home_rest_days=2,
+            away_rest_days=1,
+            home_win_pct=0.6,
+            away_win_pct=0.4,
+            home_avg_margin=3.0,
+            away_avg_margin=-2.0,
+            home_won=bool(index % 2),
+        )
+        for index in range(6)
+    ]
+
+    from app.nba_model import walk_forward_probabilities
+
+    probabilities = walk_forward_probabilities(features, train_size=4)
+
+    assert len(probabilities) == 2
+    assert probabilities[0][0].game_id == "game-4"
+    assert 0 <= probabilities[0][1] <= 1
+
+
+def test_walk_forward_probabilities_skips_unfinished_rows():
+    features = [
+        GameFeatures(
+            game_id=f"game-{index}",
+            market_home_probability=0.55,
+            home_rest_days=2,
+            away_rest_days=1,
+            home_win_pct=0.6,
+            away_win_pct=0.4,
+            home_avg_margin=3.0,
+            away_avg_margin=-2.0,
+            home_won=None if index == 3 else bool(index % 2),
+        )
+        for index in range(6)
+    ]
+
+    from app.nba_model import walk_forward_probabilities
+
+    probabilities = walk_forward_probabilities(features, train_size=3)
+
+    assert all(feature.game_id != "game-3" for feature, _ in probabilities)
+
+
 def test_chronological_model_needs_at_least_two_games():
     result = chronological_home_win_probability([
         snapshot("game-1", 18, "Home Team"),
@@ -73,3 +121,5 @@ def test_chronological_model_needs_at_least_two_games():
         "accuracy": 0.0,
         "brier_score": 0.0,
     }
+
+

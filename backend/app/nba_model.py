@@ -122,8 +122,47 @@ def chronological_home_win_probability(
     }
 
 def walk_forward_probabilities(
-        features: list[GameFeatures]
-        train_size: int = 100,
-  )  -> list[tuple[GameFeatures, float]]:
-    
+    features: list[GameFeatures],
+    train_size: int = 100,
+) -> list[tuple[GameFeatures, float]]:
+    rows = [
+        feature
+        for feature in features
+        if feature.home_won is not None
+    ]
+    if len(rows) <= train_size:
+        return []
+
+    def vector(feature: GameFeatures) -> list[float]:
+        values = [
+            feature.market_home_probability,
+            feature.home_rest_days,
+            feature.away_rest_days,
+            feature.home_win_pct,
+            feature.away_win_pct,
+            feature.home_avg_margin,
+            feature.away_avg_margin,
+        ]
+        return [0.0 if value is None else float(value) for value in values]
+
+    probabilities = []
+
+    for index in range(train_size, len(rows)):
+        training = rows[:index]
+        x_train = [vector(row) for row in training]
+        y_train = [1 if row.home_won else 0 for row in training]
+
+        if len(set(y_train)) < 2:
+            continue
+
+        model = LogisticRegression(max_iter=1000)
+        model.fit(np.asarray(x_train), np.asarray(y_train))
+
+        probability = float(
+            model.predict_proba(np.asarray([vector(rows[index])]))[0][1]
+        )
+        probabilities.append((rows[index], probability))
+
+    return probabilities
+
 
