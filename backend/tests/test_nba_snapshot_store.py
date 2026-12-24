@@ -12,6 +12,9 @@ snapshot = NbaMoneylineSnapshot(
     observed_at=datetime(2024, 3, 17, 0, 25, 38, tzinfo=timezone.utc),
     home_moneyline=-122,
     away_moneyline=102,
+    home_score=121,
+    away_score=128,
+    winner="Golden State Warriors",
 )
 def test_save_and_get_snapshot(tmp_path, monkeypatch):
     monkeypatch.setattr(
@@ -33,6 +36,25 @@ def test_save_and_get_snapshot(tmp_path, monkeypatch):
     assert retrieved.sportsbook == "DraftKings"
     assert retrieved.home_moneyline == -122
     assert retrieved.away_moneyline == 102
+
+
+def test_returns_latest_capture_and_allows_missing_outcome(tmp_path, monkeypatch):
+    monkeypatch.setattr(
+        nba_snapshot_store,
+        "DATABASE_PATH",
+        tmp_path / "test.db",
+    )
+    earlier = snapshot.model_copy(
+        update={"observed_at": datetime(2024, 3, 16, 12, 0, tzinfo=timezone.utc)}
+    )
+    latest = snapshot.model_copy(
+        update={"home_score": None, "away_score": None, "winner": None}
+    )
+
+    nba_snapshot_store.save_snapshot(earlier)
+    nba_snapshot_store.save_snapshot(latest)
+
+    assert nba_snapshot_store.get_snapshot("401585601", "DraftKings") == latest
 
 
 def test_get_snapshot_returns_none_when_missing(tmp_path, monkeypatch):

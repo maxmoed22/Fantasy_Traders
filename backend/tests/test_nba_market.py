@@ -17,6 +17,9 @@ def test_valid_snapshot():
         home_moneyline=-150,
         away_moneyline=130,
         sportsbook="DraftKings",
+        home_score=110,
+        away_score=105,
+        winner="Boston Celtics",
     )
     assert snapshot.tip_off_at.isoformat() == "2025-01-16T00:00:00+00:00"
     assert snapshot.observed_at.isoformat() == "2025-01-15T23:00:00+00:00"
@@ -33,6 +36,9 @@ def test_tip_off_at_rejects_timezone_free_datetime():
             home_moneyline=-150,
             away_moneyline=130,
             sportsbook="DraftKings",
+            home_score=110,
+            away_score=105,
+            winner="Boston Celtics",
         )
 
 
@@ -47,6 +53,9 @@ def test_moneyline_rejects_values_with_magnitude_below_100():
             home_moneyline=50,
             away_moneyline=130,
             sportsbook="DraftKings",
+            home_score=110,
+            away_score=105,
+            winner="Boston Celtics",
         )
 
 
@@ -61,6 +70,9 @@ def test_teams_must_be_different():
             home_moneyline=-150,
             away_moneyline=130,
             sportsbook="DraftKings",
+            home_score=110,
+            away_score=105,
+            winner="Boston Celtics",
         )
 
 
@@ -75,6 +87,9 @@ def test_observed_at_must_be_before_tip_off():
             home_moneyline=-150,
             away_moneyline=130,
             sportsbook="DraftKings",
+            home_score=110,
+            away_score=105,
+            winner="Boston Celtics",
         )
 
 

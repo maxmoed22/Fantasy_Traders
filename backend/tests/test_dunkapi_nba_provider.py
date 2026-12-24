@@ -18,8 +18,8 @@ def test_provider_maps_requested_sportsbook_snapshot():
                 {
                     "game_id": "game-1",
                     "starts_at": "2025-01-15T19:00:00-05:00",
-                    "home": {"name": "Boston Celtics"},
-                    "away": {"name": "New York Knicks"},
+                    "home": {"name": "Boston Celtics", "score": 110},
+                    "away": {"name": "New York Knicks", "score": 105},
                     "books": [
                         {
                             "provider": "DraftKings",
@@ -52,8 +52,8 @@ def test_provider_returns_none_when_sportsbook_is_missing():
                 {
                     "game_id": "game-2",
                     "starts_at": "2025-01-15T19:00:00-05:00",
-                    "home": {"name": "Boston Celtics"},
-                    "away": {"name": "New York Knicks"},
+                    "home": {"name": "Boston Celtics", "score": 110},
+                    "away": {"name": "New York Knicks", "score": 105},
                     "books": [
                         {
                             "provider": "BetMGM",

@@ -12,6 +12,9 @@ class NbaMoneylineSnapshot(BaseModel):
     observed_at: datetime
     home_moneyline: int
     away_moneyline: int
+    home_score: int | None = None
+    away_score: int | None = None
+    winner: str | None = None
 
     @field_validator("tip_off_at", "observed_at")
     @classmethod
@@ -35,6 +38,25 @@ class NbaMoneylineSnapshot(BaseModel):
             raise ValueError("home_team and away_team must be different")
         if self.observed_at > self.tip_off_at:
             raise ValueError("observed_at must be at or before tip_off_at")
+        return self
+
+    @model_validator(mode="after")
+    def validate_winner(self) -> "NbaMoneylineSnapshot":
+        if self.home_score is None or self.away_score is None or self.winner is None:
+            return self
+
+        if self.home_score == self.away_score:
+            raise ValueError("NBA games cannot end in a tie")
+
+        expected_winner = (
+            self.home_team
+            if self.home_score > self.away_score
+            else self.away_team
+        )
+
+        if self.winner != expected_winner:
+            raise ValueError("winner must match the final score")
+
         return self
 
     

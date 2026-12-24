@@ -1,7 +1,12 @@
+import logging
 from datetime import datetime, timezone
 from typing import Any
 
+from pydantic import ValidationError
+
 from .nba_market import NbaMoneylineSnapshot
+
+logger = logging.getLogger(__name__)
 
 
 def _parse_aware_datetime(value: object) -> datetime | None:
@@ -37,6 +42,8 @@ class DunkApiMapper:
         away_moneyline = book.get("away_ml_close")
         tip_off_at = _parse_aware_datetime(game.get("starts_at"))
         observed_at = _parse_aware_datetime(book.get("captured_at"))
+        home_score = home.get("score")
+        away_score = away.get("score")
 
         if not isinstance(game_id, str) or not game_id:
             return None
@@ -51,16 +58,35 @@ class DunkApiMapper:
         if tip_off_at is None or observed_at is None or observed_at > tip_off_at:
             return None
 
-        return NbaMoneylineSnapshot(
-            game_id=game_id,
-            home_team=home_team,
-            away_team=away_team,
-            sportsbook=sportsbook,
-            home_moneyline=home_moneyline,
-            away_moneyline=away_moneyline,
-            observed_at=observed_at,
-            tip_off_at=tip_off_at,
-        )
+        # Live scores are not results, so outcomes are kept only for final games.
+        winner = None
+        if (
+            game.get("status") == "final"
+            and isinstance(home_score, int)
+            and isinstance(away_score, int)
+            and home_score != away_score
+        ):
+            winner = home_team if home_score > away_score else away_team
+        else:
+            home_score = away_score = None
+
+        try:
+            return NbaMoneylineSnapshot(
+                game_id=game_id,
+                home_team=home_team,
+                away_team=away_team,
+                sportsbook=sportsbook,
+                home_moneyline=home_moneyline,
+                away_moneyline=away_moneyline,
+                home_score=home_score,
+                away_score=away_score,
+                winner=winner,
+                observed_at=observed_at,
+                tip_off_at=tip_off_at,
+            )
+        except ValidationError as error:
+            logger.warning("Skipping invalid game %s: %s", game_id, error)
+            return None
 
     def map_game_for_sportsbook(
         self,

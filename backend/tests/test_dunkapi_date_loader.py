@@ -18,8 +18,8 @@ def test_load_dunkapi_date(monkeypatch):
                 {
                     "game_id": "401585601",
                     "starts_at": "2024-03-17T00:30:00.000Z",
-                    "home": {"name": "Los Angeles Lakers"},
-                    "away": {"name": "Golden State Warriors"},
+                    "home": {"name": "Los Angeles Lakers", "score": 121},
+                    "away": {"name": "Golden State Warriors", "score": 128},
                     "books": [
                         {
                             "provider": "DraftKings",

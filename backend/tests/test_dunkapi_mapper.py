@@ -1,12 +1,72 @@
+import pytest
+
 from app.dunkapi_mapper import DunkApiMapper
+
+
+@pytest.mark.parametrize(
+    "status, home_score, away_score, winner",
+    [
+        ("final", 110, 105, "Boston Celtics"),
+        ("final", 105, 110, "New York Knicks"),
+        ("in_progress", 40, 31, None),
+        ("scheduled", 0, 0, None),
+        ("scheduled", None, None, None),
+    ],
+)
+def test_records_outcome_only_for_final_games(status, home_score, away_score, winner):
+    game = {
+        "game_id": "game-1",
+        "status": status,
+        "starts_at": "2025-01-15T19:00:00Z",
+        "home": {"name": "Boston Celtics", "score": home_score},
+        "away": {"name": "New York Knicks", "score": away_score},
+    }
+    book = {
+        "provider": "DraftKings",
+        "home_ml_close": -150,
+        "away_ml_close": 130,
+        "captured_at": "2025-01-15T18:55:00Z",
+    }
+
+    snapshot = DunkApiMapper().map_to_moneyline_snapshot(game, book)
+
+    assert snapshot is not None
+    assert snapshot.winner == winner
+    assert snapshot.home_score == (home_score if winner else None)
+    assert snapshot.away_score == (away_score if winner else None)
+
+
+def test_skips_game_with_invalid_odds_and_keeps_the_rest():
+    def game(game_id, home_moneyline):
+        return {
+            "game_id": game_id,
+            "starts_at": "2025-01-15T19:00:00Z",
+            "home": {"name": "Boston Celtics"},
+            "away": {"name": "New York Knicks"},
+            "books": [
+                {
+                    "provider": "DraftKings",
+                    "home_ml_close": home_moneyline,
+                    "away_ml_close": 130,
+                    "captured_at": "2025-01-15T18:55:00Z",
+                }
+            ],
+        }
+
+    snapshots = DunkApiMapper().map_games_for_sportsbook(
+        [game("bad", 50), game("good", -150)],
+        "DraftKings",
+    )
+
+    assert [snapshot.game_id for snapshot in snapshots] == ["good"]
 
 
 def test_maps_game_and_sportsbook_to_snapshot():
     game = {
         "game_id": "game-1",
         "starts_at": "2025-01-15T19:00:00-05:00",
-        "home": {"name": "Boston Celtics"},
-        "away": {"name": "New York Knicks"},
+        "home": {"name": "Boston Celtics", "score": 110},
+        "away": {"name": "New York Knicks", "score": 105},
     }
     book = {
         "provider": "DraftKings",
@@ -63,8 +123,8 @@ def test_maps_requested_sportsbook_from_game():
     game = {
         "game_id": "game-2",
         "starts_at": "2025-01-15T19:00:00-05:00",
-        "home": {"name": "Boston Celtics"},
-        "away": {"name": "New York Knicks"},
+        "home": {"name": "Boston Celtics", "score": 110},
+        "away": {"name": "New York Knicks", "score": 105},
         "books": [
             {
                 "provider": "BetMGM",
@@ -111,8 +171,8 @@ def test_maps_multiple_games_for_sportsbook():
         {
             "game_id": "game-1",
             "starts_at": "2025-01-15T19:00:00-05:00",
-            "home": {"name": "Boston Celtics"},
-            "away": {"name": "New York Knicks"},
+            "home": {"name": "Boston Celtics", "score": 110},
+            "away": {"name": "New York Knicks", "score": 105},
             "books": [
                 {
                     "provider": "DraftKings",
@@ -125,8 +185,8 @@ def test_maps_multiple_games_for_sportsbook():
         {
             "game_id": "game-2",
             "starts_at": "2025-01-15T19:00:00-05:00",
-            "home": {"name": "Boston Celtics"},
-            "away": {"name": "New York Knicks"},
+            "home": {"name": "Boston Celtics", "score": 110},
+            "away": {"name": "New York Knicks", "score": 105},
             "books": [
                 {
                     "provider": "DraftKings",
@@ -155,8 +215,8 @@ def test_maps_valid_games_and_skips_invalid_games():
         {
             "game_id": "game-1",
             "starts_at": "2025-01-15T19:00:00-05:00",
-            "home": {"name": "Boston Celtics"},
-            "away": {"name": "New York Knicks"},
+            "home": {"name": "Boston Celtics", "score": 110},
+            "away": {"name": "New York Knicks", "score": 105},
             "books": [
                 {
                     "provider": "DraftKings",
@@ -169,8 +229,8 @@ def test_maps_valid_games_and_skips_invalid_games():
         {
             "game_id": "game-2",
             "starts_at": "2025-01-15T19:00:00-05:00",
-            "home": {"name": "Boston Celtics"},
-            "away": {"name": "New York Knicks"},
+            "home": {"name": "Boston Celtics", "score": 110},
+            "away": {"name": "New York Knicks", "score": 105},
             "books": [
                 {
                     "provider": "DraftKings",
@@ -196,8 +256,8 @@ def test_maps_dunkapi_response_for_sportsbook():
                 {
                     "game_id": "game-1",
                     "starts_at": "2025-01-15T19:00:00-05:00",
-                    "home": {"name": "Boston Celtics"},
-                    "away": {"name": "New York Knicks"},
+                    "home": {"name": "Boston Celtics", "score": 110},
+                    "away": {"name": "New York Knicks", "score": 105},
                     "books": [
                         {
                             "provider": "DraftKings",
