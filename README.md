@@ -11,8 +11,8 @@
 | Backend | Health endpoint, validated sports and stock quote models, synthetic quote endpoint, DunkAPI client/mapper, and 26 passing tests | ✅ Local foundation |
 | Dashboard | Header, API health indicator, and synthetic quote card | ✅ Connected locally |
 | Frontend checks | ESLint and production build pass | ✅ Verified |
-| Market data | Synthetic sample and offline DunkAPI fixtures; no live provider call or key configured | 🧪 Demo and mock tests |
-| Historical NBA data | DunkAPI chosen provisionally; offline provider-neutral mapping is implemented | ✅ Offline adapter |
+| Market data | Synthetic sample, offline DunkAPI fixtures, mocked HTTP client, and one successful live `get_odds` smoke test | ✅ Adapter verified |
+| Historical NBA data | DunkAPI chosen provisionally; provider-neutral mapping and live one-game retrieval are implemented | ✅ Live smoke test |
 | Sports models and simulation | Not implemented | 🧭 Planned |
 | Live trading and Azure deployment | Not configured | 🔒 Out of scope for now |
 
@@ -49,7 +49,7 @@ flowchart LR
 - **No look-ahead bias:** pregame predictions use the latest pre-tip odds snapshot. Closing lines are only a benchmark for evaluation.
 - **Timestamps:** stored in UTC, displayed in Eastern time.
 - **Stock track:** a parallel learning track starts with a validated `StockQuote` model, then a paper-only adapter (for example Alpaca paper) later. No keys are configured yet.
-- **Secrets:** API keys stay out of Git and out of chat; use environment variables.
+- **Secrets:** API keys stay out of Git and out of chat; use `.env` locally and `.env.example` as the shareable template.
 
 ## 🧰 Technology Choices
 
@@ -110,6 +110,14 @@ npm run lint
 npm run build
 ```
 
+For a one-game live DunkAPI smoke test, configure `DUNKAPI_API_KEY` in `.env`, then run:
+
+```sh
+PYTHONPATH=backend .venv/bin/python backend/app/dunkapi_smoke_test.py
+```
+
+This consumes one API call. It does not collect a season or expose the API key in output.
+
 ## 🗺️ Build Roadmap
 
 | Milestone | Goal | State |
@@ -118,7 +126,7 @@ npm run build
 | 2. Local connection | Show backend health in the dashboard | ✅ Complete |
 | 3. Dashboard shell | Header and Overview section | ✅ Complete |
 | 4. Synthetic quote | Validate a sample quote and display it in the dashboard | ✅ Complete |
-| 5. NBA data interface | Provider-neutral models, DunkAPI response mapper, and mocked HTTP client | ✅ Complete offline; live client next |
+| 5. NBA data interface | Provider-neutral models, DunkAPI HTTP client, response mapper, and one-game live smoke test | ✅ Complete |
 | 6. Sports research | Features, probability estimation, and chronological evaluation | 🧭 Planned |
 | 7. Simulation | Fees, slippage, and paper positions | 🧭 Planned |
 | 8. Risk controls | Explicit limits, duplicate protection, and emergency stop | 🧭 Planned |
@@ -157,6 +165,7 @@ backend/
 	app/nba_market.py           NBA moneyline snapshot model
 	app/dunkapi_client.py       DunkAPI HTTP request client
 	app/dunkapi_mapper.py       DunkAPI response-to-snapshot mapper
+	app/dunkapi_smoke_test.py   One-game live DunkAPI verification script
 	requirements.txt            Python dependencies
 	tests/                      Endpoint, model, mapper, and client tests
 frontend/
